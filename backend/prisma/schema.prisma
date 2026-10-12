@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum StudentStatus {
+  ACTIVE
+  SUSPENDED
+  RESERVED
+  GRADUATED
+  DROPPED_OUT
+}
+
+enum SemesterStatus {
+  UPCOMING
+  ACTIVE
+  CLOSED
+}
+
+enum SectionStatus {
+  OPEN
+  CLOSED
+}
+
+enum EnrollmentStatus {
+  REGISTERED
+  DROPPED
+  COMPLETED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  email              String    @unique @db.VarChar(150)
+  passwordHash       String    @map("password_hash") @db.VarChar(255)
+  role               UserRole
+  isActive           Boolean   @default(true) @map("is_active")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  lastLoginAt        DateTime? @map("last_login_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  student       Student?
+  teacher       Teacher?
+  updatedScores Score[]  @relation("ScoreUpdatedBy")
+
+  @@map("users")
+}
+
+model Faculty {
+  id          Int      @id @default(autoincrement())
+  facultyCode String   @unique @map("faculty_code") @db.VarChar(20)
+  name        String   @db.VarChar(150)
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  teachers Teacher[]
+  classes  AcademicClass[]
+  students Student[]
+  subjects Subject[]
+
+  @@map("faculties")
+}
+
+model Teacher {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique @map("user_id")
+  teacherCode    String   @unique @map("teacher_code") @db.VarChar(20)
+  fullName       String   @map("full_name") @db.VarChar(100)
+  phone          String   @default("") @db.VarChar(20)
+  facultyId      Int      @map("faculty_id")
+  specialization String   @default("") @db.VarChar(150)
+  academicTitle  String   @default("") @map("academic_title") @db.VarChar(50)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  faculty            Faculty             @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  advisedClasses     AcademicClass[]
+  courseSections     CourseSection[]
+  attendanceSessions AttendanceSession[]
+
+  @@map("teachers")
+}
+
+model AcademicClass {
+  id           Int      @id @default(autoincrement())
+  classCode    String   @unique @map("class_code") @db.VarChar(20)
+  name         String   @db.VarChar(150)
+  facultyId    Int      @map("faculty_id")
+  academicYear String   @map("academic_year") @db.VarChar(20)
+  advisorId    Int?     @map("advisor_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  faculty  Faculty   @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  advisor  Teacher?  @relation(fields: [advisorId], references: [id], onDelete: SetNull)
+  students Student[]
+
+  @@map("classes")
+}
+
+model Student {
+  id          Int           @id @default(autoincrement())
+  userId      Int           @unique @map("user_id")
+  studentCode String        @unique @map("student_code") @db.VarChar(20)
+  fullName    String        @map("full_name") @db.VarChar(100)
+  phone       String        @default("") @db.VarChar(20)
+  dob         DateTime?     @db.Date
+  gender      Gender        @default(MALE)
+  address     String        @default("") @db.VarChar(255)
+  facultyId   Int           @map("faculty_id")
+  classId     Int           @map("class_id")
+  status      StudentStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  faculty           Faculty            @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  academicClass     AcademicClass      @relation(fields: [classId], references: [id], onDelete: Restrict)
+  enrollments       Enrollment[]
+  attendanceRecords AttendanceRecord[]
+
+  @@index([facultyId, classId])
+  @@map("students")
+}
+
+model Subject {
+  id          Int      @id @default(autoincrement())
+  subjectCode String   @unique @map("subject_code") @db.VarChar(20)
+  name        String   @db.VarChar(150)
+  credits     Int
+  facultyId   Int      @map("faculty_id")
+  description String   @default("") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  faculty        Faculty         @relation(fields: [facultyId], references: [id], onDelete: Restrict)
+  courseSections CourseSection[]
+
+  @@map("subjects")
+}
+
+model Semester {
+  id           Int            @id @default(autoincrement())
+  name         String         @db.VarChar(50)
+  academicYear String         @map("academic_year") @db.VarChar(20)
+  startDate    DateTime       @map("start_date") @db.Date
+  endDate      DateTime       @map("end_date") @db.Date
+  status       SemesterStatus @default(UPCOMING)
+  maxCredits   Int            @default(24) @map("max_credits")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  courseSections CourseSection[]
+
+  @@unique([name, academicYear])
+  @@map("semesters")
+}
+
+model CourseSection {
+  id           Int           @id @default(autoincrement())
+  sectionCode  String        @unique @map("section_code") @db.VarChar(30)
+  subjectId    Int           @map("subject_id")
+  semesterId   Int           @map("semester_id")
+  teacherId    Int           @map("teacher_id")
+  maxStudents  Int           @default(60) @map("max_students")
+  dayOfWeek    Int           @map("day_of_week")
+  startPeriod  Int           @map("start_period")
+  endPeriod    Int           @map("end_period")
+  room         String        @default("") @db.VarChar(50)
+  status       SectionStatus @default(OPEN)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  subject            Subject             @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  semester           Semester            @relation(fields: [semesterId], references: [id], onDelete: Restrict)
+  teacher            Teacher             @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+  enrollments        Enrollment[]
+  attendanceSessions AttendanceSession[]
+
+  @@index([semesterId, teacherId])
+  @@map("course_sections")
+}
+
+model Enrollment {
+  id              Int              @id @default(autoincrement())
+  studentId       Int              @map("student_id")
+  courseSectionId Int              @map("course_section_id")
+  status          EnrollmentStatus @default(REGISTERED)
+  registeredAt    DateTime         @default(now()) @map("registered_at")
+  droppedAt       DateTime?        @map("dropped_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  student       Student       @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  courseSection CourseSection @relation(fields: [courseSectionId], references: [id], onDelete: Restrict)
+  score         Score?
+
+  @@unique([studentId, courseSectionId])
+  @@map("enrollments")
+}
+
+model Score {
+  id              Int      @id @default(autoincrement())
+  enrollmentId    Int      @unique @map("enrollment_id")
+  attendanceScore Decimal? @map("attendance_score") @db.Decimal(4, 2)
+  midtermScore    Decimal? @map("midterm_score") @db.Decimal(4, 2)
+  finalScore      Decimal? @map("final_score") @db.Decimal(4, 2)
+  totalScore      Decimal? @map("total_score") @db.Decimal(4, 2)
+  letterGrade     String?  @map("letter_grade") @db.VarChar(2)
+  gradePoint      Decimal? @map("grade_point") @db.Decimal(2, 1)
+  isPassed        Boolean  @default(false) @map("is_passed")
+  isLocked        Boolean  @default(false) @map("is_locked")
+  updatedById     Int?     @map("updated_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  updatedBy  User?      @relation("ScoreUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("scores")
+}
+
+model AttendanceSession {
+  id              Int      @id @default(autoincrement())
+  courseSectionId Int      @map("course_section_id")
+  sessionDate     DateTime @map("session_date") @db.Date
+  sessionNo       Int      @map("session_no")
+  topic           String   @default("") @db.VarChar(255)
+  createdById     Int?     @map("created_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  courseSection CourseSection      @relation(fields: [courseSectionId], references: [id], onDelete: Restrict)
+  createdBy     Teacher?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  records       AttendanceRecord[]
+
+  @@unique([courseSectionId, sessionDate, sessionNo])
+  @@map("attendance_sessions")
+}
+
+model AttendanceRecord {
+  id        Int              @id @default(autoincrement())
+  sessionId Int              @map("session_id")
+  studentId Int              @map("student_id")
+  status    AttendanceStatus @default(PRESENT)
+  note      String           @default("") @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, studentId])
+  @@map("attendance_records")
+}
