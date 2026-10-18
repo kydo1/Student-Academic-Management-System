@@ -1,0 +1,60 @@
+TÀI KHOẢN MẪU HỆ THỐNG SAMS
+Đăng nhập tại http://localhost:5173/login
+Dữ liệu được tạo bởi: cd backend && npx prisma db seed
+
+QUẢN TRỊ VIÊN
+  admin@sams.edu.vn / Admin@123
+
+GIẢNG VIÊN (mật khẩu = mã giảng viên viết hoa)
+  gv001@sams.edu.vn / GV001
+  gv002@sams.edu.vn / GV002
+  gv003@sams.edu.vn / GV003
+  gv004@sams.edu.vn / GV004
+  gv005@sams.edu.vn / GV005
+  gv006@sams.edu.vn / GV006
+  gv007@sams.edu.vn / GV007
+  gv008@sams.edu.vn / GV008
+
+SINH VIÊN (mật khẩu = mã sinh viên viết hoa)
+  sv001@sams.edu.vn / SV001
+  sv002@sams.edu.vn / SV002
+  sv003@sams.edu.vn / SV003
+  sv004@sams.edu.vn / SV004
+  sv005@sams.edu.vn / SV005
+  sv006@sams.edu.vn / SV006
+  sv007@sams.edu.vn / SV007
+  sv008@sams.edu.vn / SV008
+  sv009@sams.edu.vn / SV009
+  sv010@sams.edu.vn / SV010 (Bảo lưu)
+  sv011@sams.edu.vn / SV011
+  sv012@sams.edu.vn / SV012
+  sv013@sams.edu.vn / SV013
+  sv014@sams.edu.vn / SV014
+  sv015@sams.edu.vn / SV015
+  sv016@sams.edu.vn / SV016
+  sv017@sams.edu.vn / SV017
+  sv018@sams.edu.vn / SV018 (Đình chỉ)
+  sv019@sams.edu.vn / SV019
+  sv020@sams.edu.vn / SV020
+  sv021@sams.edu.vn / SV021
+  sv022@sams.edu.vn / SV022
+  sv023@sams.edu.vn / SV023
+  sv024@sams.edu.vn / SV024
+  sv025@sams.edu.vn / SV025
+  sv026@sams.edu.vn / SV026
+  sv027@sams.edu.vn / SV027
+  sv028@sams.edu.vn / SV028
+  sv029@sams.edu.vn / SV029 (Đã tốt nghiệp)
+  sv030@sams.edu.vn / SV030
+  sv031@sams.edu.vn / SV031
+  sv032@sams.edu.vn / SV032
+  sv033@sams.edu.vn / SV033
+  sv034@sams.edu.vn / SV034
+  sv035@sams.edu.vn / SV035
+  sv036@sams.edu.vn / SV036
+  sv037@sams.edu.vn / SV037
+  sv038@sams.edu.vn / SV038
+  sv039@sams.edu.vn / SV039
+  sv040@sams.edu.vn / SV040 (Thôi học - tài khoản bị khóa)
+
+Ghi chú: tài khoản tạo mới hoặc vừa đặt lại mật khẩu có mật khẩu mặc định là mã SV/GV và phải đổi mật khẩu ở lần đăng nhập đầu tiên.
