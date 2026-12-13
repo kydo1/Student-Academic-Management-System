@@ -166,3 +166,8 @@ playwright-report/
 Thumbs.db
 .vscode/
 .idea/
+
+docker-compose.yml
+**/Dockerfile
+**/.dockerignore
+frontend/nginx.conf
