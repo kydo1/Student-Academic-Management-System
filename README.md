@@ -10,7 +10,6 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 ---
 
@@ -26,12 +25,11 @@
 8. [Quy tắc nghiệp vụ](#-quy-tắc-nghiệp-vụ)
 9. [Yêu cầu môi trường](#-yêu-cầu-môi-trường)
 10. [Hướng dẫn cài đặt và chạy](#-hướng-dẫn-cài-đặt-và-chạy)
-11. [Chạy bằng Docker](#-chạy-bằng-docker)
-12. [Tài khoản mẫu](#-tài-khoản-mẫu)
-13. [Danh sách API](#-danh-sách-api)
-14. [Kiểm thử](#-kiểm-thử)
-15. [Xử lý lỗi thường gặp](#-xử-lý-lỗi-thường-gặp)
-16. [Quy trình làm việc với Git](#-quy-trình-làm-việc-với-git)
+11. [Tài khoản mẫu](#-tài-khoản-mẫu)
+12. [Danh sách API](#-danh-sách-api)
+13. [Kiểm thử](#-kiểm-thử)
+14. [Xử lý lỗi thường gặp](#-xử-lý-lỗi-thường-gặp)
+15. [Quy trình làm việc với Git](#-quy-trình-làm-việc-với-git)
 
 ---
 
@@ -54,8 +52,8 @@ Hệ thống giải quyết các bài toán:
 
 | Thành viên | MSSV | Vai trò | Phụ trách |
 |---|---|---|---|
-| **Đỗ Hoàng Kỳ** | 027921 | Backend lead | Nền tảng backend, xác thực, danh mục đào tạo, quản lý sinh viên/giảng viên/tài khoản, Dashboard Admin, Docker backend |
-| **Lê Đăng Vượng** | 028421 | Frontend lead | Nền tảng frontend, UI kit, lớp học phần, đăng ký học phần, điểm & GPA, điểm danh, Dashboard Giảng viên/Sinh viên, Docker frontend |
+| **Đỗ Hoàng Kỳ** | 027921 | Backend lead | Nền tảng backend, xác thực, danh mục đào tạo, quản lý sinh viên/giảng viên/tài khoản, Dashboard Admin |
+| **Lê Đăng Vượng** | 028421 | Frontend lead | Nền tảng frontend, UI kit, lớp học phần, đăng ký học phần, điểm & GPA, điểm danh, Dashboard Giảng viên/Sinh viên |
 
 **Giảng viên hướng dẫn:** Phạm Hữu Tùng
 
@@ -118,7 +116,6 @@ Hệ thống giải quyết các bài toán:
 | **Cơ sở dữ liệu** | MySQL 8 |
 | **Bảo mật** | helmet, cors, express-rate-limit, morgan |
 | **Kiểm thử** | Vitest + Supertest (backend, CSDL riêng `sams_test`), Vitest (frontend), Playwright E2E + screenshot |
-| **Triển khai** | Docker Compose (mysql + backend + frontend Nginx) |
 | **Font chữ** | Be Vietnam Pro (Google Fonts) |
 
 ---
@@ -176,7 +173,7 @@ Student-Academic-Management-System/
 │   │   ├── migrations/            # Lịch sử migration
 │   │   ├── seeds/                 # Dữ liệu mẫu theo phần
 │   │   ├── seed.js                # Nạp dữ liệu mẫu
-│   │   └── seed-if-empty.js       # Chỉ nạp khi CSDL trống (dùng cho Docker)
+│   │   └── seed-if-empty.js       # Chỉ nạp dữ liệu mẫu khi CSDL trống
 │   ├── src/
 │   │   ├── config/                # env.js, prisma.js
 │   │   ├── middlewares/           # auth, authorize, validate, errorHandler
@@ -191,7 +188,6 @@ Student-Academic-Management-System/
 │   │   ├── unit/                  # Test công thức điểm, GPA
 │   │   ├── integration/           # Test API với CSDL sams_test
 │   │   └── setup/
-│   ├── Dockerfile
 │   ├── .env.example
 │   └── package.json
 ├── frontend/
@@ -209,11 +205,9 @@ Student-Academic-Management-System/
 │   │   │   └── common/            # Hồ sơ, 403, 404
 │   │   ├── hooks/                 # useFetch, useDebounce
 │   │   └── utils/                 # format, constants
-│   ├── Dockerfile
 │   ├── .env.example
 │   └── package.json
 ├── e2e/                           # Playwright E2E
-├── docker-compose.yml
 ├── taikhoan.txt                   # Danh sách tài khoản mẫu
 └── README.md
 ```
@@ -307,9 +301,8 @@ Tổng điểm = Chuyên cần × 0.1 + Giữa kỳ × 0.3 + Cuối kỳ × 0.6 
 | Phần mềm | Phiên bản | Ghi chú |
 |---|---|---|
 | Node.js | 20 trở lên (khuyến nghị 22 LTS) | Kèm npm |
-| MySQL | 8.0 | Hoặc XAMPP / Docker |
+| MySQL | 8.0 | Hoặc XAMPP |
 | Git | Bản mới | Để clone repo |
-| Docker Desktop | Tùy chọn | Nếu muốn chạy bằng Docker |
 
 ---
 
@@ -401,30 +394,6 @@ Frontend chạy tại: **http://localhost:5173**
 | frontend | `npm run build` | Build bản production vào `dist/` |
 | frontend | `npm test` | Chạy test frontend |
 | e2e | `npm test` | Chạy kiểm thử E2E bằng Playwright |
-
----
-
-## 🐳 Chạy bằng Docker
-
-Chỉ cần cài Docker Desktop, không cần cài Node.js hay MySQL:
-
-```bash
-docker compose up -d --build
-```
-
-| Dịch vụ | Địa chỉ |
-|---|---|
-| Giao diện web | http://localhost:8080 |
-| Backend API | http://localhost:5000/api/v1 |
-| MySQL | `localhost:3307` (user `root`, mật khẩu `root`) |
-
-Lần chạy đầu backend tự migrate và nạp dữ liệu mẫu nếu CSDL trống.
-
-```bash
-docker compose logs -f backend   # Xem log backend
-docker compose down              # Dừng hệ thống
-docker compose down -v           # Dừng và xóa luôn dữ liệu MySQL
-```
 
 ---
 
